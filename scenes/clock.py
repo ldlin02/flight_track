@@ -1,0 +1,63 @@
+from datetime import datetime
+
+from utilities.animator import Animator
+from setup import colours, fonts, frames
+
+from rgbmatrix import graphics
+
+# Setup
+CLOCK_FONT = fonts.large
+CLOCK_POSITION = (1, 11)
+CLOCK_COLOUR = colours.WHITE
+
+
+class ClockScene(object):
+    def __init__(self):
+        super().__init__()
+        self._last_time = None
+
+    @Animator.KeyFrame.add(frames.PER_SECOND * 1)
+    def clock(self, count):
+        if len(self._data):
+            # Ensure redraw when there's new data
+            self._last_time = None
+
+        else:
+            # If there's no data to display
+            # then draw a clock
+            now = datetime.now()
+            current_time = now.strftime("%I:%M").lstrip("0")
+            current_am = now.strftime("%p")
+            # Only draw if time needs updated
+            if self._last_time != current_time:
+                # Undraw last time if different from current
+                if not self._last_time is None:
+                    _ = graphics.DrawText(
+                        self.canvas,
+                        CLOCK_FONT,
+                        CLOCK_POSITION[0],
+                        CLOCK_POSITION[1],
+                        colours.BLACK,
+                        self._last_time,
+                    )
+                self._last_time = current_time + current_am
+
+                # Draw Time
+                _ = graphics.DrawText(
+                    self.canvas,
+                    CLOCK_FONT,
+                    CLOCK_POSITION[0],
+                    CLOCK_POSITION[1],
+                    colours.BLUE_LIGHT,
+                    current_time,
+                )
+                _ = graphics.DrawText(
+                    self.canvas,
+                    CLOCK_FONT,
+                    CLOCK_POSITION[0]+41,
+                    CLOCK_POSITION[1],
+                    colours.BLUE,
+                    current_am,
+                )
+
+
